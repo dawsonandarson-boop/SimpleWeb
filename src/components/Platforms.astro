@@ -1,0 +1,120 @@
+---
+import SectionHeader from "./SectionHeader.astro";
+import Icon from "./Icon.astro";
+import { platforms } from "../data/platforms";
+---
+
+<section id="platforms" class="scroll-mt-24 border-y border-line/60 bg-surface/20">
+  <div class="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <SectionHeader
+      index="03"
+      eyebrow="Labs"
+      title="HTB & TryHackMe"
+      description="Hands-on practice, ranked progress, and the rooms or machines that shaped how I approach web targets."
+    />
+
+    <div class="mt-10 grid gap-4 lg:grid-cols-2">
+      {
+        platforms.map((platform, index) => (
+          <article
+            data-reveal
+            style={`--reveal-delay:${index * 80}ms`}
+            class="relative overflow-hidden rounded-2xl border border-line bg-canvas/50 p-6 transition hover:border-white/15 sm:p-8"
+          >
+            <div
+              aria-hidden="true"
+              class={`pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full blur-3xl ${platform.accentGlow}`}
+            />
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute -bottom-8 right-3 select-none font-mono text-[6rem] font-bold leading-none text-white/[0.025]"
+            >
+              {platform.short}
+            </span>
+
+            <div class="relative">
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span
+                    class={`flex h-10 w-10 items-center justify-center rounded-lg border font-mono text-[11px] font-medium ${platform.accentBorder} ${platform.accentBg} ${platform.accentText}`}
+                  >
+                    {platform.short}
+                  </span>
+                  <div>
+                    <h3 class="text-sm font-medium text-ink">{platform.name}</h3>
+                    <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                      {platform.rank}
+                    </p>
+                  </div>
+                </div>
+
+                {platform.profileUrl ? (
+                  <a
+                    href={platform.profileUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/60 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition hover:border-white/20 hover:text-ink"
+                  >
+                    View profile
+                    <Icon name="arrow-up-right" class="h-3 w-3" />
+                  </a>
+                ) : (
+                  <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                    Profile link pending
+                  </span>
+                )}
+              </div>
+
+              <p class="mt-5 font-mono text-sm text-ink">@{platform.handle}</p>
+              <p class="mt-1 text-xs text-muted">{platform.focus}</p>
+
+              <dl class="mt-6 grid grid-cols-3 divide-x divide-line/70 border-y border-line/60 py-4">
+                {platform.stats.map((stat) => (
+                  <div class="px-3 first:pl-0 last:pr-0">
+                    <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+                      {stat.label}
+                    </dt>
+                    <dd class="mt-1 text-lg font-medium tracking-tight text-ink">{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div class="mt-5">
+                <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Badges</p>
+                {platform.badges.length > 0 ? (
+                  <ul class="mt-2 flex flex-wrap gap-1.5">
+                    {platform.badges.map((badge) => (
+                      <li class={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${platform.accentBorder} ${platform.accentBg} ${platform.accentText}`}>
+                        {badge}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="mt-2 text-xs text-muted">No badges added yet.</p>
+                )}
+              </div>
+
+              <p class="mt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+                Last updated: {platform.lastUpdated}
+              </p>
+            </div>
+
+            {/*
+              TODO (opsional): badge embed resmi.
+              Kalau mau menampilkan badge HTB langsung, ganti/ tambahkan di atas:
+
+              <a href={platform.profileUrl}>
+                <img
+                  src="https://www.hackthebox.com/badge/image/YOUR_HTB_USER_ID"
+                  alt="Hack The Box profile badge"
+                  loading="lazy"
+                  class="h-16 w-auto"
+                />
+              </a>
+            */}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

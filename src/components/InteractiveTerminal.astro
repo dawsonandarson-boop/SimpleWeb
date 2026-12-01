@@ -1,0 +1,614 @@
+---
+import { getCollection } from "astro:content";
+
+import { CATEGORIES } from "../data/categories";
+import { music } from "../data/music";
+import { projects } from "../data/projects";
+import { now, site } from "../data/site";
+
+const latestWriteups = (
+  await getCollection("writeups", ({ data }) => !data.draft)
+)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5)
+  .map((entry) => ({
+    title: entry.data.title,
+    category: entry.data.category,
+    href: `/writeups/${entry.id}/`,
+  }));
+
+const terminalData = {
+  name: site.name,
+  role: site.role,
+  email: site.email,
+  location: site.location,
+  focus: CATEGORIES,
+  now,
+  socials: site.socials.map(({ label, href }) => ({ label, href })),
+  projects: projects.map(({ name, status, tagline }) => ({ name, status, tagline })),
+  writeups: latestWriteups,
+  music: {
+    title: music.title,
+    artist: music.artist,
+    album: music.album,
+    year: music.year,
+    note: music.note,
+    spotifyUrl: music.spotifyUrl,
+  },
+};
+
+const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
+---
+
+<div class="rise relative" style="animation-delay: 160ms">
+  <div aria-hidden="true" class="absolute -inset-6 -z-10 rounded-full bg-web/10 blur-3xl"></div>
+
+  <div class="overflow-hidden rounded-xl border border-line bg-surface/80 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex items-center gap-2 border-b border-line/80 px-4 py-3">
+      <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/90"></span>
+      <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]/90"></span>
+      <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]/90"></span>
+      <span class="ml-2 font-mono text-[11px] text-muted/80">guest@dawson: ~</span>
+      <span
+        class="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-web"
+      >
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-web"></span>
+        interactive
+      </span>
+    </div>
+
+    <div class="flex h-[360px] flex-col sm:h-[380px]">
+      <div
+        data-terminal-output
+        role="log"
+        aria-live="polite"
+        aria-label="Terminal output"
+        class="flex-1 space-y-1 overflow-y-auto px-4 py-4 font-mono text-[12px] leading-6 sm:text-[12.5px]"
+      >
+        <p class="text-muted">
+          dawson.sec shell <span class="text-web">v1.0</span>
+        </p>
+        <p class="text-muted">
+          Type <span class="text-web">help</span> to list commands, or tap a shortcut below.
+        </p>
+      </div>
+
+      <form
+        data-terminal-form
+        class="flex items-center gap-2 border-t border-line/70 px-4 py-3 font-mono text-[12px]"
+      >
+        <label for="terminal-input" class="shrink-0 select-none text-web">guest@dawson:~$</label>
+        <input
+          id="terminal-input"
+          data-terminal-input
+          type="text"
+          class="min-w-0 flex-1 bg-transparent text-ink caret-web outline-none placeholder:text-muted/40"
+          placeholder='type "help"'
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="send"
+          aria-label="Terminal command"
+        />
+      </form>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 border-t border-line/60 px-4 py-2.5">
+      <span class="mr-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">try</span>
+      {
+        ["help", "whoami", "projects", "music"].map((command) => (
+          <button
+            type="button"
+            data-terminal-command={command}
+            class="rounded border border-line/80 bg-canvas/40 px-1.5 py-0.5 font-mono text-[10px] text-muted transition hover:border-web/30 hover:text-web"
+          >
+            {command}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="terminal-data" set:html={terminalJson}></script>
+
+<script>
+  type TerminalData = {
+    name: string;
+    role: string;
+    email: string;
+    location: string;
+    focus: string[];
+    now: string[];
+    socials: { label: string; href: string }[];
+    projects: { name: string; status: string; tagline: string }[];
+    writeups: { title: string; category: string; href: string }[];
+    music: {
+      title: string;
+      artist: string;
+      album: string;
+      year: number;
+      note: string;
+      spotifyUrl: string;
+    };
+  };
+
+  (() => {
+    const dataElement = document.getElementById("terminal-data");
+    const output = document.querySelector<HTMLElement>("[data-terminal-output]");
+    const form = document.querySelector<HTMLFormElement>("[data-terminal-form]");
+    const input = document.querySelector<HTMLInputElement>("[data-terminal-input]");
+
+    if (!dataElement || !output || !form || !input) return;
+
+    let data: TerminalData;
+    try {
+      data = JSON.parse(dataElement.textContent ?? "{}") as TerminalData;
+    } catch {
+      return;
+    }
+
+    const files: Record<string, string[]> = {
+      "about.txt": [
+        `${data.name} — ${data.role}`,
+        data.location,
+        "Web exploitation first. OSINT, reverse engineering, and binary exploitation as support.",
+        `contact: ${data.email}`,
+      ],
+      "focus.txt": data.focus.map((item, index) =>
+        index === 0 ? `${item.toLowerCase().replaceAll(" ", "_")}    # primary` : item.toLowerCase().replaceAll(" ", "_"),
+      ),
+      "now.txt": data.now,
+      "music.txt": [
+        `${data.music.title} — ${data.music.artist}`,
+        `${data.music.album} (${data.music.year})`,
+        data.music.note,
+        data.music.spotifyUrl,
+      ],
+    };
+
+    const helpRows: Array<[string, string]> = [
+      ["help", "show this command list"],
+      ["whoami", "short bio"],
+      ["focus", "current focus areas"],
+      ["ls", "list the lab"],
+      ["cat <file>", "read focus.txt, now.txt, music.txt, about.txt"],
+      ["projects", "selected work and status"],
+      ["writeups", "latest CTF writeups"],
+      ["social", "GitHub, LinkedIn, and email"],
+      ["music", "what is on repeat"],
+      ["contact", "email and location"],
+      ["banner", "print the banner"],
+      ["date", "current date"],
+      ["history", "previous commands"],
+      ["clear", "clear the screen"],
+    ];
+
+    const aliases: Record<string, string> = {
+      "?": "help",
+      cls: "clear",
+      ll: "ls",
+      dir: "ls",
+      email: "contact",
+      song: "music",
+    };
+
+    const commandNames = [
+      "help",
+      "whoami",
+      "focus",
+      "ls",
+      "cat",
+      "projects",
+      "writeups",
+      "social",
+      "music",
+      "contact",
+      "banner",
+      "date",
+      "echo",
+      "history",
+      "pwd",
+      "sudo",
+      "exit",
+      "cd",
+      "clear",
+    ];
+
+    const history: string[] = [];
+    let historyIndex = 0;
+
+    const scrollToBottom = () => {
+      output.scrollTop = output.scrollHeight;
+    };
+
+    const print = (text = "", className = "text-ink/85") => {
+      const line = document.createElement("p");
+      line.className = `whitespace-pre-wrap break-words ${className}`;
+      line.textContent = text;
+      output.append(line);
+    };
+
+    const printBlank = () => {
+      const spacer = document.createElement("div");
+      spacer.className = "h-2";
+      output.append(spacer);
+    };
+
+    const printEcho = (command: string) => {
+      const line = document.createElement("p");
+      line.className = "flex gap-2";
+
+      const prompt = document.createElement("span");
+      prompt.className = "shrink-0 text-web";
+      prompt.textContent = "guest@dawson:~$";
+
+      const value = document.createElement("span");
+      value.className = "min-w-0 break-all text-ink";
+      value.textContent = command;
+
+      line.append(prompt, value);
+      output.append(line);
+      return line;
+    };
+
+    const printLink = (label: string, href: string, suffix = "") => {
+      const line = document.createElement("p");
+      line.className = "flex flex-wrap gap-x-3 break-words text-muted";
+
+      const labelElement = document.createElement("span");
+      labelElement.className = "text-web";
+      labelElement.textContent = label;
+
+      const anchor = document.createElement("a");
+      anchor.href = href;
+      anchor.textContent = href;
+      anchor.className =
+        "underline decoration-web/30 underline-offset-2 transition hover:decoration-web";
+      if (href.startsWith("http")) {
+        anchor.target = "_blank";
+        anchor.rel = "noreferrer";
+      }
+
+      line.append(labelElement, anchor);
+
+      if (suffix) {
+        const note = document.createElement("span");
+        note.textContent = suffix;
+        line.append(note);
+      }
+
+      output.append(line);
+    };
+
+    const printWriteup = (entry: TerminalData["writeups"][number]) => {
+      const line = document.createElement("p");
+      line.className = "break-words text-muted";
+
+      const category = document.createElement("span");
+      category.className = "text-web";
+      category.textContent = `[${entry.category}] `;
+
+      const anchor = document.createElement("a");
+      anchor.href = entry.href;
+      anchor.className = "text-ink underline decoration-line underline-offset-2 hover:text-web";
+      anchor.textContent = entry.title;
+
+      line.append(category, anchor);
+      output.append(line);
+    };
+
+    const printHelp = () => {
+      print("Available commands:", "text-web");
+
+      for (const [command, description] of helpRows) {
+        const line = document.createElement("p");
+        line.className = "flex flex-wrap gap-x-3 text-muted";
+
+        const commandElement = document.createElement("span");
+        commandElement.className = "min-w-[7.5rem] text-web";
+        commandElement.textContent = command;
+
+        const descriptionElement = document.createElement("span");
+        descriptionElement.textContent = description;
+
+        line.append(commandElement, descriptionElement);
+        output.append(line);
+      }
+
+      print("↑/↓ history · Tab autocomplete · Ctrl+L clear", "text-muted");
+    };
+
+    const printWhoami = () => {
+      print(`${data.name} — ${data.role}`, "text-ink");
+      print(
+        "Web exploitation first. OSINT, reverse engineering, and binary exploitation as support.",
+        "text-muted",
+      );
+      print(`${data.location} · ${data.email}`, "text-muted");
+    };
+
+    const run = (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+
+      printEcho(trimmed);
+
+      const [first = ""] = trimmed.split(/\s+/);
+      const command = first.toLowerCase();
+      const argRaw = trimmed.slice(first.length).trim();
+      const arg = argRaw.toLowerCase();
+      const resolved = aliases[command] ?? command;
+
+      switch (resolved) {
+        case "help":
+          printHelp();
+          break;
+
+        case "whoami":
+          printWhoami();
+          break;
+
+        case "focus":
+          for (const [index, item] of data.focus.entries()) {
+            print(index === 0 ? `${item}   # primary` : item, index === 0 ? "text-web" : "text-muted");
+          }
+          break;
+
+        case "ls":
+          print("web/   osint/   re/   pwn/", "text-web");
+          print("focus.txt   now.txt   music.txt   about.txt", "text-muted");
+          break;
+
+        case "cat": {
+          if (!arg) {
+            print("usage: cat <file>", "text-rose-300");
+            print("Try: cat focus.txt · cat music.txt · cat about.txt", "text-muted");
+            break;
+          }
+
+          const key = arg.endsWith(".txt") ? arg : `${arg}.txt`;
+          const content = files[key];
+
+          if (!content) {
+            print(`cat: ${key}: No such file`, "text-rose-300");
+            print(`Available files: ${Object.keys(files).join(" · ")}`, "text-muted");
+            break;
+          }
+
+          for (const line of content) print(line, "text-muted");
+          break;
+        }
+
+        case "projects":
+          print("Selected work:", "text-web");
+          for (const project of data.projects) {
+            print(`[${project.status}] ${project.name} — ${project.tagline}`, "text-muted");
+          }
+          print("Open /#work and click a card to read the full plan.", "text-muted");
+          break;
+
+        case "writeups":
+          print("Latest writeups:", "text-web");
+          for (const entry of data.writeups) printWriteup(entry);
+          print("Open /writeups to filter by discipline.", "text-muted");
+          break;
+
+        case "social":
+          for (const social of data.socials) printLink(social.label, social.href);
+          break;
+
+        case "music":
+          print(`Now playing: ${data.music.title} — ${data.music.artist}`, "text-web");
+          print(`${data.music.album} · ${data.music.year}`, "text-muted");
+          print(data.music.note, "text-muted");
+          printLink("Spotify", data.music.spotifyUrl);
+          print("Scroll to #off-the-clock for the official player.", "text-muted");
+          break;
+
+        case "contact":
+          printLink("Email", `mailto:${data.email}`);
+          print(`Location: ${data.location}`, "text-muted");
+          break;
+
+        case "banner":
+          print("dawson.sec", "text-web");
+          print("web exploitation · ctf · tooling", "text-muted");
+          print("────────────────────────────────", "text-muted");
+          break;
+
+        case "date":
+          print(new Date().toUTCString(), "text-muted");
+          break;
+
+        case "echo":
+          print(argRaw || " ", "text-ink");
+          break;
+
+        case "history":
+          if (history.length === 0) {
+            print("No commands in history yet.", "text-muted");
+          } else {
+            history.forEach((entry, index) => print(`${String(index + 1).padStart(2, "0")}  ${entry}`, "text-muted"));
+          }
+          break;
+
+        case "pwd":
+          print("/home/guest", "text-muted");
+          break;
+
+        case "sudo":
+          print("guest is not in the sudoers file. This incident will be reported.", "text-rose-300");
+          break;
+
+        case "exit":
+          print("There is no exit. There is only the next challenge.", "text-muted");
+          break;
+
+        case "cd":
+          print("Directory navigation is disabled in this demo. Use the site nav above.", "text-muted");
+          break;
+
+        case "clear":
+          output.replaceChildren();
+          break;
+
+        default:
+          print(`command not found: ${command}`, "text-rose-300");
+          print("Type 'help' to see available commands.", "text-muted");
+      }
+
+      if (resolved !== "clear") {
+        printBlank();
+        scrollToBottom();
+      }
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      cancelBoot();
+      const value = input.value.trim();
+      if (!value) return;
+
+      history.push(value);
+      historyIndex = history.length;
+      input.value = "";
+      run(value);
+      input.focus();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowUp") {
+        if (history.length === 0) return;
+        event.preventDefault();
+        historyIndex = Math.max(0, historyIndex - 1);
+        input.value = history[historyIndex] ?? "";
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        historyIndex = Math.min(history.length, historyIndex + 1);
+        input.value = history[historyIndex] ?? "";
+      } else if (event.key === "Tab") {
+        const partial = input.value.trim().toLowerCase();
+        if (!partial) return;
+
+        const matches = commandNames.filter((name) => name.startsWith(partial));
+        if (matches.length === 1) {
+          event.preventDefault();
+          input.value = `${matches[0]} `;
+        } else if (matches.length > 1) {
+          event.preventDefault();
+          print(`Completions: ${matches.join("  ")}`, "text-muted");
+          scrollToBottom();
+        }
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        output.replaceChildren();
+      } else if (event.key === "Escape") {
+        input.value = "";
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-terminal-command]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const command = button.dataset.terminalCommand;
+        if (!command) return;
+
+        history.push(command);
+        historyIndex = history.length;
+        run(command);
+
+        if (window.matchMedia("(pointer: fine)").matches) {
+          input.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    output.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLAnchorElement) return;
+      input.focus();
+    });
+
+    // Petunjuk placeholder berganti selama terminal belum disentuh.
+    const hints = ['type "help"', 'type "whoami"', 'try "cat music.txt"', 'try "projects"'];
+    let hintIndex = 0;
+
+    window.setInterval(() => {
+      if (document.activeElement === input || input.value.length > 0) return;
+      hintIndex = (hintIndex + 1) % hints.length;
+      input.placeholder = hints[hintIndex];
+    }, 4000);
+
+    // Boot animation: satu perintah diketik sendiri saat halaman dibuka.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let bootCancelled = false;
+
+    const cancelBoot = () => {
+      bootCancelled = true;
+    };
+
+    input.addEventListener("focus", cancelBoot);
+    document.querySelectorAll("[data-terminal-command]").forEach((button) => {
+      button.addEventListener("click", cancelBoot);
+    });
+
+    const boot = async () => {
+      const command = "whoami";
+      const line = printEcho("");
+      // Baris yang diketik animasi tidak perlu dibacakan karakter per karakter.
+      line.setAttribute("aria-hidden", "true");
+      const value = line.lastElementChild as HTMLSpanElement | null;
+      if (!value) return;
+
+      if (!reduceMotion) {
+        for (const char of command) {
+          if (bootCancelled) {
+            line.remove();
+            return;
+          }
+
+          value.textContent += char;
+          scrollToBottom();
+          await new Promise((resolve) => {
+            window.setTimeout(resolve, 55 + Math.random() * 45);
+          });
+        }
+      } else {
+        value.textContent = command;
+      }
+
+      if (bootCancelled) {
+        line.remove();
+        return;
+      }
+
+      printWhoami();
+      printBlank();
+      scrollToBottom();
+    };
+
+    void (() => {
+      let started = false;
+      const start = () => {
+        if (started || bootCancelled) return;
+        started = true;
+        void boot();
+      };
+
+      if (!("IntersectionObserver" in window)) {
+        start();
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          start();
+        },
+        { threshold: 0.35 },
+      );
+
+      observer.observe(output);
+    })();
+  })();
+</script>

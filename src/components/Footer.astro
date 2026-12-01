@@ -1,0 +1,46 @@
+---
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line/60">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div class="flex flex-col gap-1">
+      <p class="font-mono text-[11px] text-web">
+        Web Exploitation · OSINT · Reverse Engineering · Binary Exploitation
+      </p>
+      <p class="font-mono text-xs text-muted">
+        © {year} {site.name}. All rights reserved.
+      </p>
+      <p class="font-mono text-[11px] text-muted">Built with Astro &amp; Tailwind CSS</p>
+    </div>
+
+    <div class="flex items-center gap-1">
+      {
+        site.socials.map((social) => (
+          <a
+            href={social.href}
+            target={social.icon === "mail" ? undefined : "_blank"}
+            rel={social.icon === "mail" ? undefined : "noreferrer"}
+            aria-label={social.label}
+            class="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-white/5 hover:text-accent"
+          >
+            <Icon name={social.icon} class="h-[17px] w-[17px]" />
+          </a>
+        ))
+      }
+      <span class="mx-2 h-4 w-px bg-line"></span>
+      <a
+        href="#top"
+        aria-label="Back to top"
+        class="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-white/5 hover:text-accent"
+      >
+        <Icon name="arrow-up-right" class="h-4 w-4 -rotate-45" />
+      </a>
+    </div>
+  </div>
+</footer>

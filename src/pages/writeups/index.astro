@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SectionHeader from "../../components/SectionHeader.astro";
+import WriteupExplorer from "../../components/WriteupExplorer.astro";
+import Icon from "../../components/Icon.astro";
+
+const writeups = (
+  await getCollection("writeups", ({ data }) => !data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout
+  title="Writeups — Dawson"
+  description="CTF writeups and security research across web exploitation, OSINT, reverse engineering, and binary exploitation."
+>
+  <section class="mx-auto max-w-6xl px-6 pb-24 pt-16 sm:pt-24">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition hover:text-web"
+    >
+      <Icon name="arrow-right" class="h-3.5 w-3.5 rotate-180" />
+      Back to home
+    </a>
+
+    <div class="mt-8">
+      <SectionHeader
+        index="04"
+        eyebrow="Archive"
+        title="All writeups"
+        description="CTF notes, lab experiments, and research. Use the filters to jump to a discipline."
+      />
+    </div>
+
+    <div class="mt-8">
+      <WriteupExplorer entries={writeups} />
+    </div>
+  </section>
+</BaseLayout>

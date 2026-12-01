@@ -1,0 +1,223 @@
+---
+import SectionHeader from "./SectionHeader.astro";
+import Icon from "./Icon.astro";
+import { music } from "../data/music";
+
+const facts = [
+  { label: "Artist", value: music.artist },
+  { label: "Album", value: music.album },
+  { label: "Year", value: String(music.year) },
+  { label: "Runtime", value: music.duration },
+];
+
+const bars = [38, 62, 46, 78, 54, 88, 42, 70, 58, 92, 48, 66];
+---
+
+<section id="off-the-clock" class="mx-auto max-w-6xl scroll-mt-24 px-6 pb-20 sm:pb-24">
+  <SectionHeader
+    index="05"
+    eyebrow="Off the clock"
+    title="The man who can't be moved"
+    description="The track that loops through long labs, dead-end rabbit holes, and the writeup that follows. One song, on repeat."
+  />
+
+  <div
+    data-track
+    data-playing="true"
+    data-reveal
+    class="relative mt-10 overflow-hidden rounded-2xl border border-line bg-surface/40"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -left-28 -top-28 h-72 w-72 rounded-full bg-web/[0.07] blur-3xl"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-web/30 to-transparent"
+    >
+    </div>
+
+    <div class="relative grid gap-10 p-6 sm:p-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:items-center md:gap-10">
+      <!-- Piringan hitam -->
+      <div class="flex flex-col items-center justify-center gap-6">
+        <button
+          type="button"
+          data-track-toggle
+          aria-pressed="true"
+          aria-label="Pause the spinning record"
+          class="group relative rounded-full transition focus-visible:outline-offset-8"
+        >
+          <span
+            aria-hidden="true"
+            class="absolute -inset-6 rounded-full bg-web/10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+          >
+          </span>
+
+          <span class="vinyl-disc relative block h-52 w-52 rounded-full border border-black/60 sm:h-60 sm:w-60">
+            <span
+              aria-hidden="true"
+              class="absolute inset-[8%] rounded-full border border-white/[0.04]"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="absolute inset-[18%] rounded-full border border-white/[0.05]"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="absolute inset-[28%] rounded-full border border-white/[0.05]"
+            ></span>
+
+            <span
+              class="absolute inset-[33%] flex flex-col items-center justify-center rounded-full border border-web/30 bg-gradient-to-br from-web/25 via-web/10 to-canvas text-center"
+            >
+              <span class="font-mono text-[8px] uppercase tracking-[0.16em] text-web/90">
+                now spinning
+              </span>
+              <span class="mt-1 px-3 font-mono text-[10px] leading-tight text-ink/80">
+                {music.artist}
+              </span>
+              <span class="mt-2 block h-1.5 w-1.5 rounded-full bg-canvas ring-1 ring-black/60"></span>
+            </span>
+          </span>
+        </button>
+
+        <div class="flex items-center gap-4">
+          <div aria-hidden="true" class="flex h-8 items-end gap-1">
+            {
+              bars.map((height, index) => (
+                <span
+                  class="eq-bar w-1 rounded-full bg-web/70"
+                  style={`height:${height}%; animation-delay:${index * 95}ms`}
+                />
+              ))
+            }
+          </div>
+          <button
+            type="button"
+            data-track-toggle-label
+            class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition hover:text-web"
+          >
+            pause
+          </button>
+        </div>
+      </div>
+
+      <!-- Info track -->
+      <div>
+        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-web">Now playing</p>
+        <h3 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{music.title}</h3>
+        <p class="mt-1 text-sm text-muted">
+          {music.artist} · <span class="italic">{music.album}</span> ({music.year})
+        </p>
+
+        <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line/80 bg-line/60 sm:grid-cols-4">
+          {
+            facts.map((fact) => (
+              <div class="bg-canvas/60 px-3 py-2.5">
+                <dt class="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+                  {fact.label}
+                </dt>
+                <dd class="mt-1 truncate text-xs text-ink/90">{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <blockquote class="mt-6 border-l-2 border-web/40 pl-4 text-sm italic leading-relaxed text-ink/80">
+          “{music.note}”
+        </blockquote>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+          <a
+            href={music.spotifyUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg border border-web/30 bg-web/[0.08] px-3.5 py-2 text-sm text-web transition hover:border-web/50 hover:bg-web/[0.12]"
+          >
+            Open in Spotify
+            <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+          </a>
+          <a
+            href={music.youtubeUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg border border-line bg-canvas/40 px-3.5 py-2 text-sm text-ink/90 transition hover:border-web/40 hover:text-web"
+          >
+            Official video
+            <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+          </a>
+        </div>
+
+        <div data-track-player class="mt-5">
+          <button
+            type="button"
+            data-track-load
+            class="inline-flex items-center gap-2 rounded-lg border border-dashed border-line bg-transparent px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted transition hover:border-web/40 hover:text-web"
+          >
+            <Icon name="play" class="h-3.5 w-3.5" />
+            Load Spotify player
+          </button>
+          <p class="mt-2 font-mono text-[10px] leading-relaxed text-muted/80">
+            The embed stays off until you ask for it — no third-party requests on page load.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <template data-track-template>
+    <iframe
+      src={music.embedUrl}
+      title={`${music.title} by ${music.artist} on Spotify`}
+      class="h-[152px] w-full rounded-lg border border-line bg-canvas"
+      loading="lazy"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </template>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>("[data-track]");
+    if (!root) return;
+
+    const toggle = root.querySelector<HTMLButtonElement>("[data-track-toggle]");
+    const label = root.querySelector<HTMLButtonElement>("[data-track-toggle-label]");
+    const loadButton = root.querySelector<HTMLButtonElement>("[data-track-load]");
+    const playerMount = root.querySelector<HTMLElement>("[data-track-player]");
+    const template = document.querySelector<HTMLTemplateElement>("[data-track-template]");
+
+    const isPlaying = () => root.dataset.playing !== "false";
+
+    const setPlaying = (playing: boolean) => {
+      root.dataset.playing = String(playing);
+
+      if (toggle) {
+        toggle.setAttribute("aria-pressed", String(playing));
+        toggle.setAttribute(
+          "aria-label",
+          playing ? "Pause the spinning record" : "Play the spinning record",
+        );
+      }
+
+      if (label) {
+        label.textContent = playing ? "pause" : "play";
+        label.setAttribute(
+          "aria-label",
+          playing ? "Pause the spinning record" : "Play the spinning record",
+        );
+      }
+    };
+
+    toggle?.addEventListener("click", () => setPlaying(!isPlaying()));
+    label?.addEventListener("click", () => setPlaying(!isPlaying()));
+
+    loadButton?.addEventListener("click", () => {
+      if (!playerMount || !template) return;
+
+      playerMount.replaceChildren(template.content.cloneNode(true));
+      setPlaying(true);
+    });
+  })();
+</script>

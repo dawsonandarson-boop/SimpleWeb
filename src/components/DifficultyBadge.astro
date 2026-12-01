@@ -1,0 +1,15 @@
+---
+import { difficultyMeta, type Difficulty } from "../data/categories";
+
+interface Props {
+  difficulty: Difficulty;
+}
+
+const { difficulty } = Astro.props;
+---
+
+<span
+  class={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] ${difficultyMeta[difficulty]}`}
+>
+  {difficulty}
+</span>

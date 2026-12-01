@@ -1,0 +1,79 @@
+---
+import SectionHeader from "./SectionHeader.astro";
+import CategoryBadge from "./CategoryBadge.astro";
+import { toolkit } from "../data/toolkit";
+
+const focusGroup = toolkit.find((group) => group.focus);
+const supportingGroups = toolkit.filter((group) => !group.focus);
+---
+
+<section id="skills" class="scroll-mt-24 border-y border-line/60 bg-surface/20">
+  <div class="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+    <SectionHeader
+      index="01"
+      eyebrow="Toolkit"
+      title="Tools I reach for"
+      description="Web exploitation first. OSINT, reverse engineering, and binary exploitation are the supporting paths I use when a target moves off the web."
+    />
+
+    {
+      focusGroup && (
+        <div
+          data-reveal
+          class="relative mt-10 overflow-hidden rounded-2xl border border-web/25 bg-web/[0.035] p-6 sm:p-8"
+        >
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-web/10 blur-3xl"
+          />
+
+          <div class="relative">
+            <div class="flex flex-wrap items-center gap-2">
+              <CategoryBadge category={focusGroup.category} />
+              <span class="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                Primary focus
+              </span>
+            </div>
+
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+              {focusGroup.blurb}
+            </p>
+
+            <ul class="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+              {focusGroup.tools.map((tool) => (
+                <li>
+                  <p class="font-mono text-xs text-web">{tool.name}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-muted">{tool.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )
+    }
+
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
+      {
+        supportingGroups.map((group, index) => (
+          <div
+            data-reveal
+            style={`--reveal-delay:${index * 70}ms`}
+            class="flex flex-col rounded-xl border border-line bg-canvas/40 p-6 transition hover:border-white/15 hover:bg-canvas/70"
+          >
+            <CategoryBadge category={group.category} />
+            <p class="mt-4 text-sm leading-relaxed text-muted">{group.blurb}</p>
+
+            <ul class="mt-5 space-y-4 border-t border-line/60 pt-5">
+              {group.tools.map((tool) => (
+                <li>
+                  <p class="font-mono text-xs text-ink">{tool.name}</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-muted">{tool.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

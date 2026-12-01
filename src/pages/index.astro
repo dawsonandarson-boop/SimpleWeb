@@ -1,16 +1,217 @@
 ---
+import { getCollection } from "astro:content";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import Icon from "../components/Icon.astro";
+import InteractiveTerminal from "../components/InteractiveTerminal.astro";
+import Toolkit from "../components/Toolkit.astro";
+import SelectedWork from "../components/SelectedWork.astro";
+import Platforms from "../components/Platforms.astro";
+import MusicRoom from "../components/MusicRoom.astro";
+import WriteupExplorer from "../components/WriteupExplorer.astro";
+import { CATEGORIES, categoryMeta } from "../data/categories";
+import { now, site } from "../data/site";
+
+const writeups = (
+  await getCollection("writeups", ({ data }) => !data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const github = site.socials.find((social) => social.icon === "github");
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <!-- Hero -->
+  <section class="mx-auto max-w-6xl px-6 pb-20 pt-16 sm:pb-24 sm:pt-24">
+    <div class="grid items-center gap-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+      <div>
+        <p
+          class="rise inline-flex items-center gap-2 rounded-full border border-web/25 bg-web/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-web"
+        >
+          <span class="relative flex h-1.5 w-1.5">
+            <span
+              class="absolute inline-flex h-full w-full animate-ping rounded-full bg-web opacity-60"
+            ></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-web"></span>
+          </span>
+          Web exploitation · CTF player
+        </p>
+
+        <h1
+          class="rise mt-6 text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.4rem]"
+          style="animation-delay: 60ms"
+        >
+          I break web apps <span class="text-web">before</span> someone else does.
+        </h1>
+
+        <p
+          class="rise mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+          style="animation-delay: 120ms"
+        >
+          I’m <span class="text-ink">Dawson</span>, a web exploitation specialist and CTF player. I
+          map auth flows, hunt injection bugs, and pivot into OSINT, reverse engineering, or binary
+          exploitation when the challenge demands it.
+        </p>
+
+        <div class="rise mt-5 flex flex-wrap items-center gap-1.5" style="animation-delay: 150ms">
+          {
+            CATEGORIES.map((category) => (
+              <span
+                title={categoryMeta[category].description}
+                class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] ${
+                  category === "Web Exploitation"
+                    ? "border-web/35 bg-web/10 text-web"
+                    : "border-line bg-surface/50 text-muted"
+                }`}
+              >
+                <span class={`h-1 w-1 rounded-full ${categoryMeta[category].dot}`}></span>
+                {category}
+              </span>
+            ))
+          }
+        </div>
+
+        <div class="rise mt-8 flex flex-wrap items-center gap-3" style="animation-delay: 180ms">
+          <a
+            href="#work"
+            class="inline-flex items-center gap-2 rounded-lg bg-web px-4 py-2.5 text-sm font-medium text-canvas transition hover:bg-web/90 hover:shadow-[0_0_32px_-10px_rgba(94,234,212,0.55)]"
+          >
+            Explore selected work
+            <Icon name="arrow-right" class="h-4 w-4" />
+          </a>
+          <a
+            href="#writeups"
+            class="inline-flex items-center gap-2 rounded-lg border border-line bg-surface/60 px-4 py-2.5 text-sm text-ink/90 transition hover:border-web/40 hover:bg-surface hover:text-web"
+          >
+            Read CTF writeups
+          </a>
+        </div>
+
+        <div class="rise mt-8 flex items-center gap-1" style="animation-delay: 240ms">
+          {
+            site.socials.map((social) => (
+              <a
+                href={social.href}
+                target={social.icon === "mail" ? undefined : "_blank"}
+                rel={social.icon === "mail" ? undefined : "noreferrer"}
+                aria-label={social.label}
+                class="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-white/5 hover:text-web"
+              >
+                <Icon name={social.icon} class="h-[18px] w-[18px]" />
+              </a>
+            ))
+          }
+          <span class="ml-2 font-mono text-[11px] text-muted">{site.location}</span>
+        </div>
+      </div>
+
+      <!-- Terminal -->
+      <InteractiveTerminal />
+    </div>
+
+    <!-- Now strip -->
+    <div
+      class="rise mt-16 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-line/80 bg-surface/40 px-5 py-4 font-mono text-[11px] tracking-[0.04em] text-muted"
+      style="animation-delay: 300ms"
+    >
+      <span class="uppercase tracking-[0.18em] text-web">// now</span>
+      {
+        now.map((item, index) => (
+          <>
+            {index > 0 && <span class="text-line">/</span>}
+            <span>{item}</span>
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 01 — Toolkit -->
+  <Toolkit />
+
+  <!-- 02 — Selected work -->
+  <SelectedWork />
+
+  <!-- 03 — Labs: HTB & TryHackMe -->
+  <Platforms />
+
+  <!-- 04 — Writeups -->
+  <section id="writeups" class="mx-auto max-w-6xl scroll-mt-24 px-6 py-20 sm:py-24">
+    <SectionHeader
+      index="04"
+      eyebrow="Writeups"
+      title="CTF notes & research"
+      description="Notes from CTFs, labs, and research. Filter by discipline or browse the full archive."
+    />
+
+    <div class="mt-8">
+      <WriteupExplorer entries={writeups} />
+    </div>
+
+    <div class="mt-8 flex justify-end">
+      <a
+        href="/writeups/"
+        class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition hover:text-web"
+      >
+        Browse all writeups
+        <Icon name="arrow-right" class="h-3.5 w-3.5" />
+      </a>
+    </div>
+  </section>
+
+  <!-- 05 — Off the clock: music -->
+  <MusicRoom />
+
+  <!-- 06 — Contact -->
+  <section id="contact" class="mx-auto max-w-6xl scroll-mt-24 px-6 pb-20 sm:pb-24">
+    <div class="relative overflow-hidden rounded-2xl border border-line bg-surface/50 p-8 sm:p-12">
+      <div
+        aria-hidden="true"
+        class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-web/10 blur-3xl"
+      >
+      </div>
+      <div
+        aria-hidden="true"
+        class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-web/40 to-transparent"
+      >
+      </div>
+
+      <div class="relative">
+        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-web">
+          06 <span class="text-muted">—</span> Contact
+        </p>
+        <h2 class="mt-4 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+          Let’s make something harder to break.
+        </h2>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-muted">
+          I’m open to security roles focused on web exploitation, CTF collaboration, and
+          hands-on security tooling. The fastest way to reach me is email.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${site.email}`}
+            class="inline-flex items-center gap-2 rounded-lg bg-web px-4 py-2.5 text-sm font-medium text-canvas transition hover:bg-web/90 hover:shadow-[0_0_32px_-10px_rgba(94,234,212,0.55)]"
+          >
+            Say hello
+            <Icon name="arrow-up-right" class="h-4 w-4" />
+          </a>
+          <a
+            href={github?.href ?? "https://github.com"}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg border border-line bg-canvas/40 px-4 py-2.5 text-sm text-ink/90 transition hover:border-web/40 hover:text-web"
+          >
+            Find me on GitHub
+            <Icon name="arrow-up-right" class="h-4 w-4" />
+          </a>
+        </div>
+
+        <p class="mt-8 font-mono text-[11px] text-muted">
+          <span class="text-web">●</span>
+          {site.email} · {site.location}
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,250 @@
+---
+import SectionHeader from "./SectionHeader.astro";
+import CategoryBadge from "./CategoryBadge.astro";
+import Icon from "./Icon.astro";
+import { projects, projectStatusStyles } from "../data/projects";
+
+const projectsJson = JSON.stringify(projects).replace(/</g, "\\u003c");
+---
+
+<section id="work" class="mx-auto max-w-6xl scroll-mt-24 px-6 py-20 sm:py-24">
+  <SectionHeader
+    index="02"
+    eyebrow="Selected work"
+    title="Things I’ve built"
+    description="Current builds and planned tooling around web exploitation and security automation."
+  />
+
+  <div class="mt-10 grid gap-4 md:grid-cols-3">
+    {
+      projects.map((project, index) => (
+        <a
+          href="#work"
+          data-project={project.id}
+          data-reveal
+          style={`--reveal-delay:${index * 70}ms`}
+          aria-haspopup="dialog"
+          class="group flex flex-col rounded-xl border border-line bg-surface/40 p-6 transition duration-200 hover:-translate-y-0.5 hover:border-web/40 hover:bg-surface"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <CategoryBadge category={project.category} />
+            <span
+              class={`rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${projectStatusStyles[project.status]}`}
+            >
+              {project.status}
+            </span>
+          </div>
+
+          <div class="mt-6 flex items-start justify-between gap-4">
+            <h3 class="text-lg font-medium tracking-tight text-ink">{project.name}</h3>
+            <span class="font-mono text-[10px] text-muted">
+              0{index + 1}
+            </span>
+          </div>
+          <p class="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-web/80">
+            {project.tagline}
+          </p>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-muted">{project.summary}</p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-1.5 border-t border-line/60 pt-4">
+            {project.stack.slice(0, 3).map((item) => (
+              <span class="rounded border border-line/80 px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                {item}
+              </span>
+            ))}
+            <span class="ml-auto font-mono text-[10px] text-muted">{project.year}</span>
+          </div>
+
+          <span class="mt-4 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted transition group-hover:text-web">
+            View details
+            <Icon
+              name="arrow-right"
+              class="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
+            />
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<dialog
+  id="project-dialog"
+  aria-labelledby="project-dialog-title"
+  class="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl shadow-black/60"
+>
+  <div data-modal-scroll class="max-h-[85vh] overflow-y-auto p-6 sm:p-8">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+          <span data-modal-category class="text-web"></span>
+          <span class="text-muted">·</span>
+          <span data-modal-status class="text-muted"></span>
+        </p>
+        <h2
+          id="project-dialog-title"
+          data-modal-title
+          class="mt-3 text-2xl font-semibold tracking-tight"
+        >
+        </h2>
+        <p
+          data-modal-tagline
+          class="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+        >
+        </p>
+      </div>
+
+      <button
+        type="button"
+        data-modal-close
+        aria-label="Close project details"
+        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition hover:border-white/20 hover:text-ink"
+      >
+        <Icon name="close" class="h-4 w-4" />
+      </button>
+    </div>
+
+    <p data-modal-summary class="mt-5 text-sm leading-relaxed text-ink/90"></p>
+    <p data-modal-details class="mt-3 text-sm leading-relaxed text-muted"></p>
+
+    <div class="mt-7 grid gap-7 border-t border-line/60 pt-6 sm:grid-cols-2">
+      <div>
+        <h3 class="font-mono text-[10px] uppercase tracking-[0.18em] text-web">
+          Planned features
+        </h3>
+        <ul data-modal-features class="mt-3 space-y-2 text-sm text-muted"></ul>
+      </div>
+      <div>
+        <h3 class="font-mono text-[10px] uppercase tracking-[0.18em] text-web">Stack</h3>
+        <ul data-modal-stack class="mt-3 flex flex-wrap gap-1.5"></ul>
+      </div>
+    </div>
+
+    <div data-modal-footer class="mt-7 border-t border-line/60 pt-5"></div>
+  </div>
+</dialog>
+
+<script type="application/json" id="project-data" set:html={projectsJson}></script>
+
+<script>
+  type ProjectData = {
+    id: string;
+    name: string;
+    tagline: string;
+    status: string;
+    category: string;
+    summary: string;
+    details: string;
+    features: string[];
+    stack: string[];
+    year: string;
+    href?: string;
+  };
+
+  const dataElement = document.getElementById("project-data");
+  const dialog = document.getElementById("project-dialog") as HTMLDialogElement | null;
+
+  if (dataElement && dialog) {
+    const projectList = JSON.parse(dataElement.textContent ?? "[]") as ProjectData[];
+
+    const setText = (selector: string, value: string) => {
+      const target = dialog.querySelector<HTMLElement>(selector);
+      if (target) target.textContent = value;
+    };
+
+    const populate = (project: ProjectData) => {
+      const categoryClasses: Record<string, string> = {
+        "Web Exploitation": "text-web",
+        OSINT: "text-osint",
+        "Reverse Engineering": "text-re",
+        "Binary Exploitation": "text-binary",
+      };
+
+      const categoryElement = dialog.querySelector<HTMLElement>("[data-modal-category]");
+      if (categoryElement) {
+        categoryElement.textContent = project.category;
+        categoryElement.className = categoryClasses[project.category] ?? "text-web";
+      }
+
+      setText("[data-modal-status]", project.status);
+      setText("[data-modal-title]", project.name);
+      setText("[data-modal-tagline]", project.tagline);
+      setText("[data-modal-summary]", project.summary);
+      setText("[data-modal-details]", project.details);
+
+      const featureList = dialog.querySelector<HTMLUListElement>("[data-modal-features]");
+      if (featureList) {
+        featureList.replaceChildren(
+          ...project.features.map((feature) => {
+            const item = document.createElement("li");
+            item.className = "flex gap-2";
+
+            const marker = document.createElement("span");
+            marker.className = "mt-2 h-1 w-1 shrink-0 rounded-full bg-web";
+
+            const label = document.createElement("span");
+            label.textContent = feature;
+
+            item.append(marker, label);
+            return item;
+          }),
+        );
+      }
+
+      const stackList = dialog.querySelector<HTMLUListElement>("[data-modal-stack]");
+      if (stackList) {
+        stackList.replaceChildren(
+          ...project.stack.map((entry) => {
+            const item = document.createElement("li");
+            item.className =
+              "rounded border border-line/80 px-2 py-1 font-mono text-[10px] text-muted";
+            item.textContent = entry;
+            return item;
+          }),
+        );
+      }
+
+      const footer = dialog.querySelector<HTMLElement>("[data-modal-footer]");
+      if (footer) {
+        footer.replaceChildren();
+
+        if (project.href) {
+          const link = document.createElement("a");
+          link.href = project.href;
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          link.className =
+            "inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-web hover:underline";
+          link.textContent = "Visit project";
+          footer.append(link);
+        } else {
+          const note = document.createElement("p");
+          note.className =
+            "font-mono text-[10px] uppercase tracking-[0.14em] text-muted";
+          note.textContent = "Repository not public yet.";
+          footer.append(note);
+        }
+      }
+
+      dialog.querySelector<HTMLElement>("[data-modal-scroll]")?.scrollTo(0, 0);
+    };
+
+    document.querySelectorAll<HTMLAnchorElement>("[data-project]").forEach((trigger) => {
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        const project = projectList.find((item) => item.id === trigger.dataset.project);
+        if (!project) return;
+        populate(project);
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector("[data-modal-close]")?.addEventListener("click", () => {
+      dialog.close();
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>

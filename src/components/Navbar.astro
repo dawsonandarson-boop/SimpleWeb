@@ -1,0 +1,126 @@
+---
+import Icon from "./Icon.astro";
+import { nav, site } from "../data/site";
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-line/60 bg-canvas/75 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/60"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
+    <a
+      href="/"
+      class="group flex items-center gap-2.5 font-mono text-sm tracking-tight text-ink"
+    >
+      <span class="relative flex h-2 w-2">
+        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60"></span>
+        <span class="relative inline-flex h-2 w-2 rounded-full bg-accent"></span>
+      </span>
+      <span>dawson<span class="text-accent">.sec</span></span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            class="rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:bg-white/5 hover:text-ink"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={`mailto:${site.email}`}
+        class="hidden items-center gap-2 rounded-lg border border-line bg-surface/60 px-3.5 py-1.5 text-sm text-ink/90 transition hover:border-accent/40 hover:bg-surface hover:text-accent sm:inline-flex"
+      >
+        Get in touch
+        <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+      </a>
+
+      <details id="mobile-menu" class="relative md:hidden">
+        <summary
+          class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-surface/60 text-muted transition hover:text-ink [&::-webkit-details-marker]:hidden"
+          aria-label="Toggle navigation"
+        >
+          <span class="flex flex-col gap-1">
+            <span class="block h-px w-4 bg-current"></span>
+            <span class="block h-px w-4 bg-current"></span>
+          </span>
+        </summary>
+        <nav
+          class="absolute right-0 mt-2 w-52 rounded-xl border border-line bg-surface/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+          aria-label="Mobile navigation"
+        >
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                class="block rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-white/5 hover:text-ink"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a
+            href={`mailto:${site.email}`}
+            class="mt-1 block rounded-lg border-t border-line/80 px-3 py-2 text-sm text-accent"
+          >
+            Get in touch
+          </a>
+        </nav>
+      </details>
+    </div>
+  </div>
+
+  <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-px overflow-hidden">
+    <div
+      data-scroll-progress
+      class="h-full origin-left scale-x-0 bg-gradient-to-r from-web/10 via-web/60 to-web"
+    >
+    </div>
+  </div>
+</header>
+
+<script>
+  const menu = document.getElementById("mobile-menu") as HTMLDetailsElement | null;
+
+  if (menu) {
+    document.addEventListener("click", (event) => {
+      if (menu.open && !menu.contains(event.target as Node)) {
+        menu.open = false;
+      }
+    });
+
+    menu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        menu.open = false;
+      });
+    });
+  }
+
+  // Indikator progres baca di bawah navbar.
+  const progress = document.querySelector<HTMLElement>("[data-scroll-progress]");
+
+  if (progress) {
+    let frame = 0;
+
+    const updateProgress = () => {
+      frame = 0;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+      progress.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateProgress);
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    updateProgress();
+  }
+</script>
